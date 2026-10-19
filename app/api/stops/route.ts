@@ -20,21 +20,19 @@ export async function POST(req: Request) {
     }
 
     const body: StopInsertRequest = await req.json();
+    const userId = Number(session.user.id);
+
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      return new Response("Unauthorized", { status: 401 });
+    }
 
     // Validate required fields
     const { driverSlug, lat, lng, label } = body;
     if (!driverSlug || lat === undefined || lng === undefined || !label) {
-      return NextResponse.json(
-        { error: "Missing required fields: driverSlug, lat, lng, label" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Missing required fields: driverSlug, lat, lng, label" }, { status: 400 });
     }
 
-    // Find driver_id using slug
-    const driverResult = await pool.query(
-      "SELECT id FROM drivers WHERE slug = $1",
-      [driverSlug],
-    );
+    const driverResult = await pool.query("SELECT id FROM drivers WHERE slug = $1 AND owner_user_id = $2", [driverSlug, userId]);
 
     if (driverResult.rows.length === 0) {
       return NextResponse.json({ error: "Driver not found" }, { status: 404 });
@@ -47,15 +45,7 @@ export async function POST(req: Request) {
       `INSERT INTO stops (driver_id, lat, lng, label, occurred_at, note, user_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [
-        driverId,
-        lat,
-        lng,
-        label,
-        body.occurredAt || null,
-        body.note || null,
-        session.user.id,
-      ],
+      [driverId, lat, lng, label, body.occurredAt || null, body.note || null, userId],
     );
 
     const insertedStop = insertResult.rows[0];
@@ -75,9 +65,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("Error inserting stop:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

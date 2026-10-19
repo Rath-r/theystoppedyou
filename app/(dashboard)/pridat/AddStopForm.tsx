@@ -95,11 +95,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
     };
   }, [formData.lat, formData.lng, formData.label, hasManualLabel]);
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
 
     if (name === "label") {
@@ -127,15 +123,8 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
         return;
       }
 
-      if (
-        !Number.isFinite(latVal) ||
-        !Number.isFinite(lngVal) ||
-        latVal === 0 ||
-        lngVal === 0
-      ) {
-        setMessage(
-          "Musíš zadať platné súradnice (lat, lng). Minimum 0 nie je povolené.",
-        );
+      if (!Number.isFinite(latVal) || !Number.isFinite(lngVal) || latVal === 0 || lngVal === 0) {
+        setMessage("Musíš zadať platné súradnice (lat, lng). Minimum 0 nie je povolené.");
         setIsSubmitting(false);
         return;
       }
@@ -183,15 +172,9 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 rounded-[32px] border border-slate-800 bg-slate-950/95 p-6 shadow-xl shadow-slate-950/40"
-    >
+    <form onSubmit={handleSubmit} className="space-y-6 rounded-[32px] border border-slate-800 bg-slate-950/95 p-6 shadow-xl shadow-slate-950/40">
       <div>
-        <label
-          htmlFor="driverSlug"
-          className="block text-sm font-medium mb-2 text-slate-300"
-        >
+        <label htmlFor="driverSlug" className="block text-sm font-medium mb-2 text-slate-300">
           Šofér
         </label>
         <select
@@ -202,7 +185,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
           required
           className="w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:ring-2 focus:ring-blue-600 outline-none transition"
         >
-          <option value="">Vyberte šoféra</option>
+          <option value="">{drivers.length > 0 ? "Vyberte šoféra" : "Najprv si vytvorte profil vodiča v nastaveniach"}</option>
           {drivers.map((driver) => (
             <option key={driver.slug} value={driver.slug}>
               {driver.displayName}
@@ -212,10 +195,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
       </div>
 
       <div>
-        <label
-          htmlFor="label"
-          className="block text-sm font-medium mb-2 text-slate-300"
-        >
+        <label htmlFor="label" className="block text-sm font-medium mb-2 text-slate-300">
           Popis zastavenia
         </label>
         <input
@@ -224,25 +204,17 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
           name="label"
           value={formData.label}
           onChange={handleChange}
-          placeholder={
-            isResolvingAddress ? "Načítavam adresu..." : "Popis zastavenia"
-          }
+          placeholder={isResolvingAddress ? "Načítavam adresu..." : "Popis zastavenia"}
           required
           className={`w-full rounded-xl bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:ring-2 focus:ring-blue-600 outline-none transition ${
             labelError ? "border-red-500" : "border border-slate-800"
           }`}
         />
-        {labelError && (
-          <p className="text-xs text-red-400 mt-1">
-            Popis zastavenia je povinný.
-          </p>
-        )}
+        {labelError && <p className="text-xs text-red-400 mt-1">Popis zastavenia je povinný.</p>}
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm text-slate-400">
-          Klikni na mapu pre výber polohy
-        </p>
+        <p className="text-sm text-slate-400">Klikni na mapu pre výber polohy</p>
         <div className="flex gap-2 items-center">
           <button
             type="button"
@@ -308,10 +280,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label
-            htmlFor="lat"
-            className="block text-sm font-medium mb-2 text-slate-300"
-          >
+          <label htmlFor="lat" className="block text-sm font-medium mb-2 text-slate-300">
             Zemepisná šírka (lat)
           </label>
           <input
@@ -326,10 +295,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
           />
         </div>
         <div>
-          <label
-            htmlFor="lng"
-            className="block text-sm font-medium mb-2 text-slate-300"
-          >
+          <label htmlFor="lng" className="block text-sm font-medium mb-2 text-slate-300">
             Zemepisná dĺžka (lng)
           </label>
           <input
@@ -344,16 +310,10 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
           />
         </div>
       </div>
-      <p className="text-xs text-gray-400">
-        Zatiaľ zadaj súradnice ručne. Neskôr sem môžeme pridať výber kliknutím
-        na mapu.
-      </p>
+      <p className="text-xs text-gray-400">Zatiaľ zadaj súradnice ručne. Neskôr sem môžeme pridať výber kliknutím na mapu.</p>
 
       <div>
-        <label
-          htmlFor="occurredAt"
-          className="block text-sm font-medium mb-2 text-slate-300"
-        >
+        <label htmlFor="occurredAt" className="block text-sm font-medium mb-2 text-slate-300">
           Dátum a čas (voliteľné)
         </label>
         <input
@@ -367,10 +327,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
       </div>
 
       <div>
-        <label
-          htmlFor="note"
-          className="block text-sm font-medium mb-2 text-slate-300"
-        >
+        <label htmlFor="note" className="block text-sm font-medium mb-2 text-slate-300">
           Poznámka (voliteľné)
         </label>
         <textarea
@@ -383,23 +340,11 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
         />
       </div>
 
-      {message && (
-        <div
-          className={`p-3 rounded ${message.includes("úspešne") ? "bg-emerald-900 text-emerald-300" : "bg-rose-900 text-rose-300"}`}
-        >
-          {message}
-        </div>
-      )}
+      {message && <div className={`p-3 rounded ${message.includes("úspešne") ? "bg-emerald-900 text-emerald-300" : "bg-rose-900 text-rose-300"}`}>{message}</div>}
 
       <button
         type="submit"
-        disabled={
-          isSubmitting ||
-          !formData.lat ||
-          !formData.lng ||
-          Number(formData.lat) === 0 ||
-          Number(formData.lng) === 0
-        }
+        disabled={isSubmitting || !formData.lat || !formData.lng || Number(formData.lat) === 0 || Number(formData.lng) === 0}
         className="w-full rounded-xl bg-blue-600 px-6 py-3 text-base font-bold text-white shadow-lg shadow-blue-500/20 transition duration-200 hover:bg-blue-500 disabled:opacity-50"
       >
         {isSubmitting ? "Odosielam..." : "Pridať stopku"}

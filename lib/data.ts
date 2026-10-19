@@ -30,6 +30,18 @@ export async function getDrivers(): Promise<Driver[]> {
   return result.rows;
 }
 
+export async function getDriversForUser(userId: number): Promise<Driver[]> {
+  const result = await pool.query(
+    `SELECT id, owner_user_id, display_name, slug, start_date
+     FROM drivers
+     WHERE owner_user_id = $1
+     ORDER BY id`,
+    [userId],
+  );
+
+  return result.rows;
+}
+
 export async function fetchStops(userId?: number): Promise<Stop[]> {
   try {
     if (!userId) return [];
