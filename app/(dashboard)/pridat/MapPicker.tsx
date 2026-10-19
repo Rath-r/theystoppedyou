@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import { useEffect } from "react";
 
 type Props = {
@@ -27,11 +21,7 @@ function ChangeView({ center }: { center: [number, number] }) {
   return null;
 }
 
-function ClickHandler({
-  onChange,
-}: {
-  onChange: (lat: number, lng: number) => void;
-}) {
+function ClickHandler({ onChange }: { onChange: (lat: number, lng: number) => void }) {
   useMapEvents({
     click: (e) => {
       onChange(e.latlng.lat, e.latlng.lng);
@@ -44,16 +34,8 @@ function ClickHandler({
 export default function MapPicker({ lat, lng, onChange, flyTo }: Props) {
   return (
     <div className="w-full h-[420px] rounded-3xl overflow-hidden border border-slate-800 shadow-xl shadow-slate-950/40">
-      <MapContainer
-        center={[49.358, 19.613]}
-        zoom={13}
-        scrollWheelZoom={true}
-        className="w-full h-full bg-slate-950"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CartoDB</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-        />
+      <MapContainer center={[49.358, 19.613]} zoom={13} scrollWheelZoom={true} className="w-full h-full bg-slate-950">
+        <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <ClickHandler onChange={onChange} />
         {flyTo && <ChangeView center={[flyTo.lat, flyTo.lng]} />}
         {lat !== null && lng !== null && <Marker position={[lat, lng]} />}
