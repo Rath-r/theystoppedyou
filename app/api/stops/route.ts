@@ -16,14 +16,14 @@ export async function POST(req: Request) {
     const session = await auth();
 
     if (!session?.user?.id) {
-      return new Response("Unauthorized", { status: 401 });
+      return NextResponse.json({ error: "Na uloženie zastavenia sa prihlás." }, { status: 401 });
     }
 
     const body: StopInsertRequest = await req.json();
     const userId = Number(session.user.id);
 
     if (!Number.isSafeInteger(userId) || userId <= 0) {
-      return new Response("Unauthorized", { status: 401 });
+      return NextResponse.json({ error: "Na uloženie zastavenia sa prihlás." }, { status: 401 });
     }
 
     // Validate required fields
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     const driverResult = await pool.query("SELECT id FROM drivers WHERE slug = $1 AND owner_user_id = $2", [driverSlug, userId]);
 
     if (driverResult.rows.length === 0) {
-      return NextResponse.json({ error: "Driver not found" }, { status: 404 });
+      return NextResponse.json({ error: "Profil vodiča sa nenašiel." }, { status: 404 });
     }
 
     const driverId = driverResult.rows[0].id;
@@ -65,6 +65,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("Error inserting stop:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Zastavenie sa nepodarilo uložiť. Skús to znova." }, { status: 500 });
   }
 }

@@ -20,12 +20,14 @@ type NominatimReverseResponse = {
 export async function getAddressFromCoords(
   lat: number,
   lng: number,
+  signal?: AbortSignal,
 ): Promise<string | null> {
   const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
     lat,
   )}&lon=${encodeURIComponent(lng)}`;
 
   const response = await fetch(url, {
+    signal,
     headers: {
       "User-Agent":
         "TheyStoppedYou/1.0 (https://github.com/yourusername/theystoppedyou)",

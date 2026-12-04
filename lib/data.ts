@@ -57,37 +57,32 @@ export async function getDriversForUser(userId: number): Promise<Driver[]> {
 }
 
 export async function fetchStops(userId?: number): Promise<Stop[]> {
-  try {
-    if (!userId) return [];
+  if (!userId) return [];
 
-    const sql = `
-      SELECT
-        s.*, 
-        to_char(s.occurred_at, 'FMDD. FMMM. YYYY HH24:MI') AS "occurredAtLabel",
-        d.color AS "driverColor",
-        d.display_name AS "driverName"
-      FROM stops s
-      JOIN drivers d ON s.driver_id = d.id
-      WHERE s.user_id = $1
-      OR s.user_id IN (
-        SELECT following_id FROM follows WHERE follower_id = $1
-      )
-      ORDER BY s.occurred_at DESC
-    `;
+  const sql = `
+    SELECT
+      s.*,
+      to_char(s.occurred_at, 'FMDD. FMMM. YYYY HH24:MI') AS "occurredAtLabel",
+      d.color AS "driverColor",
+      d.display_name AS "driverName"
+    FROM stops s
+    JOIN drivers d ON s.driver_id = d.id
+    WHERE s.user_id = $1
+    OR s.user_id IN (
+      SELECT following_id FROM follows WHERE follower_id = $1
+    )
+    ORDER BY s.occurred_at DESC
+  `;
 
-    const result = await pool.query(sql, [userId]);
+  const result = await pool.query(sql, [userId]);
 
-    const stops: Stop[] = result.rows.map((row) => ({
-      ...row,
-      driverColor: row.driverColor || "#3b82f6",
-      driverName: row.driverName || "Unknown driver",
-    }));
+  const stops: Stop[] = result.rows.map((row) => ({
+    ...row,
+    driverColor: row.driverColor || "#3b82f6",
+    driverName: row.driverName || "Unknown driver",
+  }));
 
-    return stops;
-  } catch (error) {
-    console.error("DB Error:", error);
-    return [];
-  }
+  return stops;
 }
 
 // optional backward compatibility
