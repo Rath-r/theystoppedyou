@@ -1,5 +1,9 @@
 import { pool } from "@/lib/db";
 
+export function isStopId(id: string) {
+  return /^[1-9]\d{0,9}$/.test(id) && Number(id) <= 2_147_483_647;
+}
+
 export type Driver = {
   id: number;
   owner_user_id: number | null;

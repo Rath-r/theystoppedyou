@@ -5,6 +5,7 @@ Krátky plán a nápady k webke “kde nás zastavili”.
 ## TODO (najbližšie)
 
 - [ ] Overiť zmazanie vlastného testovacieho pinu v prehliadači.
+- [ ] Overiť v prehliadači úpravu vlastného pinu a jeho novú polohu po uložení.
 - [ ] Vylepšiť výpis zastavení (filter podľa mesiaca + zoradenie)
 - [ ] Pridať “detail” pohľad (klik na záznam → otvorí väčší popis)
 
@@ -25,6 +26,7 @@ Krátky plán a nápady k webke “kde nás zastavili”.
 
 - [x] Mapa + piny
 - [x] Zmazanie vlastného zastavenia z mapy po potvrdení a overení vlastníctva.
+- [x] Úprava popisu, polohy, dátumu a poznámky vlastného zastavenia z mapy.
 - [x] Drivers prepínač
 - [x] Footer s linkom na ratrak.sk
 - [x] Urobiť stránku /logbook, ktorá rendruje tento súbor

@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import L from "leaflet";
 
@@ -129,7 +130,15 @@ export default function StopsMap({
                 <div style={{ fontSize: 14 }}>
                   {driverName} - <strong>{s.label}</strong>
                   {s.canDelete && (
-                    <div><DeleteStopButton id={s.id} /></div>
+                    <div>
+                      <Link
+                        href={`/zastavenia/${s.id}/upravit`}
+                        className="mr-3 inline-block text-sm font-medium underline"
+                      >
+                        Upraviť zastavenie
+                      </Link>
+                      <DeleteStopButton id={s.id} />
+                    </div>
                   )}
                 </div>
               </Popup>

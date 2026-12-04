@@ -23,36 +23,36 @@ type FormData = {
   note: string;
 };
 
-type AddStopFormProps = {
-  drivers: DriverOption[];
-};
+type AddStopFormProps =
+  | { drivers: DriverOption[]; edit?: never }
+  | { drivers?: never; edit: Omit<FormData, "driverSlug"> & { id: string } };
 
-export default function AddStopForm({ drivers }: AddStopFormProps) {
+export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     driverSlug: "",
-    label: "",
-    lat: "",
-    lng: "",
-    occurredAt: "",
-    note: "",
+    label: edit?.label ?? "",
+    lat: edit?.lat ?? "",
+    lng: edit?.lng ?? "",
+    occurredAt: edit?.occurredAt ?? "",
+    note: edit?.note ?? "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [isResolvingAddress, setIsResolvingAddress] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [hasManualLabel, setHasManualLabel] = useState(false);
+  const [hasManualLabel, setHasManualLabel] = useState(Boolean(edit));
   const [labelError, setLabelError] = useState(false);
   const [mapTarget, setMapTarget] = useState<{
     lat: number;
     lng: number;
-  } | null>(null);
+  } | null>(edit ? { lat: Number(edit.lat), lng: Number(edit.lng) } : null);
 
   useEffect(() => {
     const lat = Number(formData.lat);
     const lng = Number(formData.lng);
 
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    if (!formData.lat || !formData.lng || !Number.isFinite(lat) || !Number.isFinite(lng)) {
       return;
     }
 
@@ -77,7 +77,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
             return { ...prev, label: newLabel };
           });
         }
-      } catch (error) {
+      } catch {
         if (!cancelled) {
           setMessage("Nepodarilo sa získať adresu z GPS súradníc.");
         }
@@ -123,8 +123,8 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
         return;
       }
 
-      if (!Number.isFinite(latVal) || !Number.isFinite(lngVal) || latVal === 0 || lngVal === 0) {
-        setMessage("Musíš zadať platné súradnice (lat, lng). Minimum 0 nie je povolené.");
+      if (!Number.isFinite(latVal) || !Number.isFinite(lngVal) || Math.abs(latVal) > 90 || Math.abs(lngVal) > 180) {
+        setMessage("Zadaj platnú zemepisnú šírku a dĺžku.");
         setIsSubmitting(false);
         return;
       }
@@ -134,17 +134,22 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
         lat: latVal,
         lng: lngVal,
         label: formData.label,
-        occurredAt: formData.occurredAt ? formData.occurredAt : nowDateTime,
-        ...(formData.note && { note: formData.note }),
+        occurredAt: edit
+          ? formData.occurredAt === edit.occurredAt ? undefined : formData.occurredAt || null
+          : formData.occurredAt || nowDateTime,
+        note: formData.note || null,
       };
 
-      const response = await fetch("/api/stops", {
-        method: "POST",
+      const response = await fetch(edit ? `/api/stops/${edit.id}` : "/api/stops", {
+        method: edit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      if (response.ok) {
+      if (response.ok && edit) {
+        router.replace("/");
+        router.refresh();
+      } else if (response.ok) {
         setMessage("Zastavenie bolo úspešne uložené!");
         setMapTarget({
           lat: parseFloat(formData.lat),
@@ -164,7 +169,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
         const errorData = await response.json();
         setMessage(errorData.error || "Chyba pri ukladaní zastavenia.");
       }
-    } catch (error) {
+    } catch {
       setMessage("Chyba siete. Skúste to znovu.");
     } finally {
       setIsSubmitting(false);
@@ -173,26 +178,28 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 rounded-[32px] border border-slate-800 bg-slate-950/95 p-6 shadow-xl shadow-slate-950/40">
-      <div>
-        <label htmlFor="driverSlug" className="block text-sm font-medium mb-2 text-slate-300">
-          Šofér
-        </label>
-        <select
-          id="driverSlug"
-          name="driverSlug"
-          value={formData.driverSlug}
-          onChange={handleChange}
-          required
-          className="w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:ring-2 focus:ring-blue-600 outline-none transition"
-        >
-          <option value="">{drivers.length > 0 ? "Vyberte šoféra" : "Najprv si vytvorte profil vodiča v nastaveniach"}</option>
-          {drivers.map((driver) => (
-            <option key={driver.slug} value={driver.slug}>
-              {driver.displayName}
-            </option>
-          ))}
-        </select>
-      </div>
+      {drivers && (
+        <div>
+          <label htmlFor="driverSlug" className="block text-sm font-medium mb-2 text-slate-300">
+            Šofér
+          </label>
+          <select
+            id="driverSlug"
+            name="driverSlug"
+            value={formData.driverSlug}
+            onChange={handleChange}
+            required
+            className="w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:ring-2 focus:ring-blue-600 outline-none transition"
+          >
+            <option value="">{drivers.length > 0 ? "Vyberte šoféra" : "Najprv si vytvorte profil vodiča v nastaveniach"}</option>
+            {drivers.map((driver) => (
+              <option key={driver.slug} value={driver.slug}>
+                {driver.displayName}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div>
         <label htmlFor="label" className="block text-sm font-medium mb-2 text-slate-300">
@@ -310,7 +317,6 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
           />
         </div>
       </div>
-      <p className="text-xs text-gray-400">Zatiaľ zadaj súradnice ručne. Neskôr sem môžeme pridať výber kliknutím na mapu.</p>
 
       <div>
         <label htmlFor="occurredAt" className="block text-sm font-medium mb-2 text-slate-300">
@@ -318,6 +324,7 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
         </label>
         <input
           type="datetime-local"
+          step={edit ? "0.001" : undefined}
           id="occurredAt"
           name="occurredAt"
           value={formData.occurredAt}
@@ -344,10 +351,10 @@ export default function AddStopForm({ drivers }: AddStopFormProps) {
 
       <button
         type="submit"
-        disabled={isSubmitting || !formData.lat || !formData.lng || Number(formData.lat) === 0 || Number(formData.lng) === 0}
+        disabled={isSubmitting || !formData.lat || !formData.lng}
         className="w-full rounded-xl bg-blue-600 px-6 py-3 text-base font-bold text-white shadow-lg shadow-blue-500/20 transition duration-200 hover:bg-blue-500 disabled:opacity-50"
       >
-        {isSubmitting ? "Odosielam..." : "Pridať stopku"}
+        {isSubmitting ? "Ukladám…" : edit ? "Uložiť zmeny" : "Pridať stopku"}
       </button>
     </form>
   );
