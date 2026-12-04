@@ -11,7 +11,6 @@ type QuoteRow = {
   user_id: string;
   text: string;
   created_at: string;
-  name: string;
   image: string | null;
   display_name: string | null;
 };
@@ -73,14 +72,21 @@ export async function POST(req: Request) {
  */
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Na čítanie hlášok sa prihlás." },
+        { status: 401 },
+      );
+    }
+
     // Fetch quotes with user info - cast user_id VARCHAR to INTEGER for JOIN
-    const result = await pool.query(
+    const result = await pool.query<QuoteRow>(
       `SELECT 
          q.id,
          q.user_id,
          q.text,
          q.created_at,
-         u.email,
          u.display_name,
          u.image
        FROM quotes q
@@ -89,26 +95,23 @@ export async function GET() {
        LIMIT 50`,
     );
 
-    const quotes = result.rows.map((row: any) => ({
+    const quotes = result.rows.map((row) => ({
       id: row.id,
       userId: row.user_id,
       text: row.text,
       createdAt: row.created_at,
-      userName: row.display_name || row.email || "Anonymous",
+      userName: row.display_name?.trim() || "Anonym",
       userImage: row.image,
     }));
 
-    return NextResponse.json({
-      success: true,
-      quotes,
-      count: quotes.length,
-    });
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown database error";
-    console.error("Error fetching quotes:", errorMessage);
     return NextResponse.json(
-      { error: `Database error: ${errorMessage}` },
+      { success: true, quotes, count: quotes.length },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch (error) {
+    console.error("Error fetching quotes:", error);
+    return NextResponse.json(
+      { error: "Hlášky sa nepodarilo načítať." },
       { status: 500 },
     );
   }

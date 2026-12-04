@@ -4,6 +4,7 @@ Krátky plán a nápady k webke “kde nás zastavili”.
 
 ## TODO (najbližšie)
 
+- [ ] Umožniť zmazanie vlastného zastavenia priamo z pinu na mape. Po potvrdení server overí vlastníctvo a mapa aj počítadlo sa obnovia. Overiť zmazaním vlastného testovacieho pinu.
 - [ ] Vylepšiť výpis zastavení (filter podľa mesiaca + zoradenie)
 - [ ] Pridať “detail” pohľad (klik na záznam → otvorí väčší popis)
 
