@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Quote = {
   id: number;
@@ -38,16 +38,8 @@ export default function QuotesFeed() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch initial quotes on mount
-  useEffect(() => {
-    fetchQuotes();
-  }, []);
-
-  const fetchQuotes = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch("/api/quotes");
+  const fetchQuotes = useCallback(() => {
+    return fetch("/api/quotes").then(async (response) => {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -60,15 +52,19 @@ export default function QuotesFeed() {
 
       const data = await response.json();
       setQuotes(data.quotes || []);
-    } catch (err) {
+    }).catch((err) => {
       console.error("Error fetching quotes:", err);
       setError(
         err instanceof Error ? err.message : "Nepodarilo sa načítať citáty",
       );
-    } finally {
+    }).finally(() => {
       setLoading(false);
-    }
-  };
+    });
+  }, []);
+
+  useEffect(() => {
+    void fetchQuotes();
+  }, [fetchQuotes]);
 
   const handleSubmitQuote = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,7 +123,7 @@ export default function QuotesFeed() {
       {/* Header */}
       <div>
         <p className="text-sm text-slate-400">
-          Zdieľaj svoje skúsenosti z cesty
+          Tvoje hlášky vidia kamoši, s ktorými sa navzájom sledujete.
         </p>
       </div>
 

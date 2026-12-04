@@ -80,7 +80,7 @@ export async function GET() {
       );
     }
 
-    // Fetch quotes with user info - cast user_id VARCHAR to INTEGER for JOIN
+    // Include your own quotes and authors who follow you back.
     const result = await pool.query<QuoteRow>(
       `SELECT 
          q.id,
@@ -90,9 +90,18 @@ export async function GET() {
          u.display_name,
          u.image
        FROM quotes q
-       JOIN users u ON q.user_id::integer = u.id
+       JOIN users u ON q.user_id = u.id::text
+       WHERE u.id = $1 OR EXISTS (
+         SELECT 1
+         FROM follows outgoing
+         JOIN follows incoming
+           ON incoming.follower_id = outgoing.following_id
+          AND incoming.following_id = outgoing.follower_id
+         WHERE outgoing.follower_id = $1 AND outgoing.following_id = u.id
+       )
        ORDER BY q.created_at DESC
        LIMIT 50`,
+      [session.user.id],
     );
 
     const quotes = result.rows.map((row) => ({

@@ -38,7 +38,7 @@ Potrebuješ Node.js 20.9 alebo novší, npm, PostgreSQL s klientom `psql` a prih
    npm run dev
    ```
 
-   Odhlásený návštevník vidí prihlasovaciu stránku. Mapa a „Rádio z ciest“ vyžadujú prihlásenie. Ak má byť registrácia obmedzená na konkrétne Google účty, obmedzenie spravuj v nastavení Google OAuth.
+   Odhlásený návštevník vidí prihlasovaciu stránku. Mapa a „Rádio z ciest“ vyžadujú prihlásenie. V Rádiu uvidíš vlastné hlášky a hlášky vodičov, s ktorými sa navzájom sledujete. Ak má byť registrácia obmedzená na konkrétne Google účty, obmedzenie spravuj v nastavení Google OAuth.
 
 ## Kontrola kódu
 

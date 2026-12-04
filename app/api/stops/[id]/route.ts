@@ -1,5 +1,5 @@
 import { pool } from "@/lib/db";
-import { isStopId } from "@/lib/data";
+import { isLocalStopDateTime, isStopId } from "@/lib/data";
 import { auth } from "@/src/auth";
 import { NextResponse } from "next/server";
 
@@ -64,15 +64,8 @@ export async function PATCH(
       return NextResponse.json({ error: "Skontroluj popis a súradnice zastavenia." }, { status: 400 });
     }
 
-    if (occurredAt != null) {
-      const localDateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/;
-      const date = typeof occurredAt === "string" && localDateTime.test(occurredAt)
-        ? new Date(`${occurredAt}Z`)
-        : null;
-      if (!date || !Number.isFinite(date.getTime()) || date.getUTCFullYear() < 1 ||
-          date.toISOString().slice(0, 16) !== occurredAt.slice(0, 16)) {
-        return NextResponse.json({ error: "Zadaj platný dátum a čas." }, { status: 400 });
-      }
+    if (occurredAt != null && !isLocalStopDateTime(occurredAt)) {
+      return NextResponse.json({ error: "Zadaj platný dátum a čas." }, { status: 400 });
     }
 
     const result = await pool.query(

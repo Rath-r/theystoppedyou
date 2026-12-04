@@ -89,6 +89,7 @@ export default async function SettingsPage() {
   }
 
   const { rows: [driver] } = await pool.query(driverByUser, [userId]);
+  const profileImage = session.user?.image;
 
   return (
     <main className="min-h-full w-full bg-[#0b0f19] text-slate-100 font-sans py-6 sm:py-10 px-3 sm:px-6">
@@ -116,10 +117,10 @@ export default async function SettingsPage() {
                 </p>
                 <p className="text-sm text-slate-400">{session.user?.email}</p>
               </div>
-              {session.user?.image && (
+              {profileImage?.startsWith("https://lh3.googleusercontent.com/") && (
                 <Image
-                  src={session.user.image}
-                  alt="User profile"
+                  src={profileImage}
+                  alt="Profilová fotka"
                   width={56}
                   height={56}
                   className="rounded-2xl"

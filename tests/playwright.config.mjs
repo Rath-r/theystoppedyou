@@ -19,6 +19,7 @@ export default defineConfig({
   use: {
     ...devices["Pixel 7"],
     baseURL,
+    timezoneId: "Europe/Bratislava",
     ...browser,
   },
   webServer: {

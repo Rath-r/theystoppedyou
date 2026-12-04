@@ -4,6 +4,16 @@ export function isStopId(id: string) {
   return /^[1-9]\d{0,9}$/.test(id) && Number(id) <= 2_147_483_647;
 }
 
+export function isLocalStopDateTime(value: unknown): value is string {
+  const localFormat = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/;
+  if (typeof value !== "string" || !localFormat.test(value)) return false;
+
+  const parsed = new Date(`${value}Z`);
+  return Number.isFinite(parsed.getTime()) &&
+    parsed.getUTCFullYear() >= 1 &&
+    parsed.toISOString().slice(0, 16) === value.slice(0, 16);
+}
+
 export function calculateDaysDriving(startDate: string | null) {
   const start = startDate ? new Date(startDate).getTime() : NaN;
   if (!Number.isFinite(start)) return 1;
@@ -61,7 +71,8 @@ export async function fetchStops(userId?: number): Promise<Stop[]> {
 
   const sql = `
     SELECT
-      s.*,
+      s.id, s.user_id, s.driver_id, s.lat, s.lng, s.label, s.note, s.created_at,
+      to_char(s.occurred_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS') AS occurred_at,
       to_char(s.occurred_at, 'FMDD. FMMM. YYYY HH24:MI') AS "occurredAtLabel",
       d.color AS "driverColor",
       d.display_name AS "driverName"

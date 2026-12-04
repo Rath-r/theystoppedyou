@@ -1,6 +1,7 @@
 import { pool } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { auth } from "@/src/auth";
+import { isLocalStopDateTime } from "@/lib/data";
 
 type StopInsertRequest = {
   driverSlug: string;
@@ -30,6 +31,9 @@ export async function POST(req: Request) {
     const { driverSlug, lat, lng, label } = body;
     if (!driverSlug || lat === undefined || lng === undefined || !label) {
       return NextResponse.json({ error: "Missing required fields: driverSlug, lat, lng, label" }, { status: 400 });
+    }
+    if (body.occurredAt != null && !isLocalStopDateTime(body.occurredAt)) {
+      return NextResponse.json({ error: "Zadaj platný dátum a čas." }, { status: 400 });
     }
 
     const driverResult = await pool.query("SELECT id FROM drivers WHERE slug = $1 AND owner_user_id = $2", [driverSlug, userId]);

@@ -11,6 +11,12 @@ const MapPicker = dynamic(() => import("./MapPicker"), {
 
 const subscribeToHydration = () => () => {};
 
+function currentLocalDateTime() {
+  const now = new Date();
+  const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return localTime.toISOString().slice(0, -1);
+}
+
 type DriverOption = {
   slug: string;
   displayName: string;
@@ -142,7 +148,7 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
       label: label.trim(),
       occurredAt: edit
         ? formData.occurredAt === edit.occurredAt ? undefined : formData.occurredAt || null
-        : formData.occurredAt || new Date().toISOString(),
+        : formData.occurredAt || currentLocalDateTime(),
       note: formData.note || null,
     };
 
