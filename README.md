@@ -47,3 +47,13 @@ npm run lint
 npx next typegen
 npx tsc --noEmit
 ```
+
+## Prehliadačové testy
+
+Po `npm ci` spusti testy cez `npm test`. Playwright použije vlastný Chromium, ak je nainštalovaný. Inak použije systémový Google Chrome. Ak nemáš ani jeden, doinštaluj Chromium:
+
+```bash
+npx playwright install chromium
+```
+
+Testy potrebujú `initdb`, `pg_ctl` a `psql` v PATH. Spúšťajú vlastný Next.js server a dočasnú PostgreSQL databázu s testovacími údajmi. Nepotrebujú lokálny `.env.local` ani Google účet. Ak máš prehliadač na neštandardnej ceste, zadaj ju cez `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Diagnostika neúspešných testov sa ukladá do `test-results/`.
