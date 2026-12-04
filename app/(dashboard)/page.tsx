@@ -16,6 +16,7 @@ type Stop = {
   canDelete: boolean;
   driverId: string;
   occurredAt?: string;
+  occurredAtLabel?: string;
   lat: number;
   lng: number;
   label: string;
@@ -143,6 +144,7 @@ export default async function Home() {
     canDelete: s.user_id === userId,
     driverId: driverLookup.get(s.driver_id) || currentDriverRecord.slug,
     occurredAt: s.occurred_at || undefined,
+    occurredAtLabel: s.occurredAtLabel ?? undefined,
     lat: s.lat,
     lng: s.lng,
     label: s.label,

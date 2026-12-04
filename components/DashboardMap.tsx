@@ -15,6 +15,7 @@ type Stop = {
   canDelete: boolean;
   driverId: string;
   occurredAt?: string;
+  occurredAtLabel?: string;
   lat: number;
   lng: number;
   label: string;

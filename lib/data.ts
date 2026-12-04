@@ -17,6 +17,7 @@ export type Stop = {
   user_id: number | null;
   driver_id: number;
   occurred_at: string | null;
+  occurredAtLabel?: string | null;
   lat: number;
   lng: number;
   label: string;
@@ -54,6 +55,7 @@ export async function fetchStops(userId?: number): Promise<Stop[]> {
     const sql = `
       SELECT
         s.*, 
+        to_char(s.occurred_at, 'FMDD. FMMM. YYYY HH24:MI') AS "occurredAtLabel",
         d.color AS "driverColor",
         d.display_name AS "driverName"
       FROM stops s

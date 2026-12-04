@@ -11,6 +11,7 @@ type Stop = {
   canDelete?: boolean;
   driverId: string;
   occurredAt?: string;
+  occurredAtLabel?: string;
   lat: number;
   lng: number;
   label: string;
@@ -108,7 +109,8 @@ export default function StopsMap({
         />
         {stops.map((s) => {
           const markerColor = s.driverColor || "#3b82f6";
-          const driverName = s.driverDisplayName || "Driver";
+          const driverName = s.driverDisplayName || "Vodič";
+          const note = s.note?.trim();
           const isHighlighted =
             !highlightedDriver || highlightedDriver === s.driverId;
           const opacity = isHighlighted ? 0.8 : 0.18;
@@ -126,9 +128,16 @@ export default function StopsMap({
                 opacity: opacity,
               }}
             >
-              <Popup>
-                <div style={{ fontSize: 14 }}>
-                  {driverName} - <strong>{s.label}</strong>
+              <Popup maxWidth={280} maxHeight={300}>
+                <div className="space-y-2 break-words text-sm">
+                  <div>
+                    <strong>{s.label}</strong>
+                    <div className="text-xs text-slate-600">{driverName}</div>
+                  </div>
+                  {s.occurredAtLabel && (
+                    <div className="text-slate-600">{s.occurredAtLabel}</div>
+                  )}
+                  {note && <div className="whitespace-pre-wrap">{note}</div>}
                   {s.canDelete && (
                     <div>
                       <Link
