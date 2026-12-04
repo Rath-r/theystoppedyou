@@ -164,8 +164,8 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
           lng: "",
         }));
         setHasManualLabel(false);
-        // Redirect back to dashboard
         router.push("/");
+        router.refresh();
       } else {
         const errorData = await response.json();
         setMessage(errorData.error || "Chyba pri ukladaní zastavenia.");
