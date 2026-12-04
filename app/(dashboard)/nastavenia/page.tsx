@@ -1,58 +1,27 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 
-async function getDriverByUser(userId: number) {
-  const result = await pool.query(
-    "SELECT id, display_name, color, start_date FROM drivers WHERE user_id = $1 LIMIT 1",
-    [userId],
-  );
-
-  return result.rows[0] || null;
-}
-
-async function createDriver(
-  userId: number,
-  displayName: string,
-  color: string,
-  startDate: string,
-) {
-  const result = await pool.query(
-    "INSERT INTO drivers (user_id, display_name, color, start_date) VALUES ($1, $2, $3, $4) RETURNING id, display_name, color, start_date",
-    [userId, displayName, color, startDate],
-  );
-
-  return result.rows[0];
-}
-
-async function updateDriver(
-  userId: number,
-  displayName: string,
-  color: string,
-  startDate: string,
-) {
-  const result = await pool.query(
-    "UPDATE drivers SET display_name = $1, color = $2, start_date = $3 WHERE user_id = $4 RETURNING id, display_name, color, start_date",
-    [displayName, color, startDate, userId],
-  );
-
-  return result.rows[0];
-}
-
-// If your drivers table does not have a color column yet, run:
-// ALTER TABLE drivers ADD COLUMN color TEXT DEFAULT '#3b82f6';
+const driverByUser = `
+  SELECT id, display_name, color, start_date::text AS start_date
+  FROM drivers
+  WHERE owner_user_id = $1 OR (owner_user_id IS NULL AND user_id = $1)
+  ORDER BY (owner_user_id IS NULL), id
+  LIMIT 1
+`;
 
 export async function updateSettings(formData: FormData) {
   const session = await auth();
-  if (!session?.user?.id) {
+  const userId = Number(session?.user?.id);
+  if (!session?.user?.id || !Number.isSafeInteger(userId) || userId <= 0) {
     return redirect("/");
   }
 
-  const userId = Number(session.user.id);
   const displayName = formData.get("displayName")?.toString().trim() || "";
   const color = formData.get("color")?.toString() || "#3b82f6";
   const startDate = formData.get("startDate")?.toString() || "";
@@ -64,12 +33,33 @@ export async function updateSettings(formData: FormData) {
     throw new Error("Dátum získania vodičského preukazu je povinný");
   }
 
-  const existingDriver = await getDriverByUser(userId);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+    const { rows: [driver] } = await client.query(driverByUser, [userId]);
 
-  if (existingDriver) {
-    await updateDriver(userId, displayName, color, startDate);
-  } else {
-    await createDriver(userId, displayName, color, startDate);
+    if (driver) {
+      await client.query(
+        `UPDATE drivers
+         SET owner_user_id = $1, display_name = $2, color = $3, start_date = $4
+         WHERE id = $5`,
+        [userId, displayName, color, startDate, driver.id],
+      );
+    } else {
+      await client.query(
+        `INSERT INTO drivers (owner_user_id, display_name, color, start_date, slug)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [userId, displayName, color, startDate, randomUUID()],
+      );
+    }
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
 
   return redirect("/nastavenia");
@@ -78,7 +68,8 @@ export async function updateSettings(formData: FormData) {
 export default async function SettingsPage() {
   const session = await auth();
 
-  if (!session?.user?.id) {
+  const userId = Number(session?.user?.id);
+  if (!session?.user?.id || !Number.isSafeInteger(userId) || userId <= 0) {
     return (
       <main className="min-h-full w-full bg-[#0b0f19] text-slate-100 font-sans py-16 px-3 sm:px-6">
         <div className="w-full rounded-3xl border border-slate-800 bg-slate-950/90 p-8 shadow-xl shadow-slate-950/40 text-center">
@@ -97,8 +88,7 @@ export default async function SettingsPage() {
     );
   }
 
-  const userId = Number(session.user.id);
-  const driver = await getDriverByUser(userId);
+  const { rows: [driver] } = await pool.query(driverByUser, [userId]);
 
   return (
     <main className="min-h-full w-full bg-[#0b0f19] text-slate-100 font-sans py-6 sm:py-10 px-3 sm:px-6">
@@ -170,11 +160,7 @@ export default async function SettingsPage() {
                   name="startDate"
                   type="date"
                   required
-                  defaultValue={
-                    driver?.start_date
-                      ? driver.start_date.toString().split("T")[0]
-                      : ""
-                  }
+                  defaultValue={driver?.start_date ?? ""}
                   className="w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:ring-2 focus:ring-blue-600 outline-none transition"
                 />
               </div>

@@ -1,12 +1,12 @@
 import NextAuth from "next-auth";
-import PostgresAdapter from "@auth/pg-adapter";
 import { pool } from "@/lib/db";
+import { createAuthAdapter } from "./auth-adapter";
 import authConfig from "./auth.config";
 
 export const {
   handlers: { GET, POST },
   auth,
 } = NextAuth({
-  adapter: PostgresAdapter(pool),
+  adapter: createAuthAdapter(pool),
   ...authConfig,
 });

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDrivers, fetchStops } from "@/lib/data";
 import { auth } from "@/auth";
 import DashboardMap from "@/components/DashboardMap";
@@ -117,11 +118,16 @@ export default async function Home() {
   if (!currentDriverRecord) {
     return (
       <main className="min-h-full p-6 text-center">
-        <h1 className="text-3xl font-bold mb-4">Driver profile needed</h1>
-        <p className="text-slate-400">
-          No driver profile found for your account. Please go to Nastavenia
-          profilu and set your driver profile.
+        <h1 className="mb-4 text-3xl font-bold">Nastav si profil vodiča</h1>
+        <p className="mb-6 text-slate-400">
+          Po uložení profilu môžeš pridať svoje prvé zastavenie.
         </p>
+        <Link
+          href="/nastavenia"
+          className="inline-block rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white"
+        >
+          Nastaviť profil
+        </Link>
       </main>
     );
   }
