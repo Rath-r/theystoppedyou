@@ -1,5 +1,5 @@
 import React from "react";
-import { getDrivers, fetchStops } from "@/lib/data";
+import { calculateDaysDriving, getDrivers, fetchStops } from "@/lib/data";
 import { auth } from "@/auth";
 import DashboardShell from "@/components/DashboardShell";
 
@@ -105,6 +105,7 @@ export default async function DashboardLayout({
   return (
     <DashboardShell
       currentDriver={drivers[0]}
+      daysDriving={calculateDaysDriving(currentDriverRecord.start_date)}
       driverStops={driverStops}
       leaderboard={leaderboard}
       friends={friends}

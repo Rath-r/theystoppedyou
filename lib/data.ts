@@ -4,6 +4,14 @@ export function isStopId(id: string) {
   return /^[1-9]\d{0,9}$/.test(id) && Number(id) <= 2_147_483_647;
 }
 
+export function calculateDaysDriving(startDate: string | null) {
+  const start = startDate ? new Date(startDate).getTime() : NaN;
+  if (!Number.isFinite(start)) return 1;
+
+  const dayInMilliseconds = 24 * 60 * 60 * 1000;
+  return Math.max(1, Math.ceil((Date.now() - start) / dayInMilliseconds));
+}
+
 export type Driver = {
   id: number;
   owner_user_id: number | null;

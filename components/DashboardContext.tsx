@@ -1,11 +1,5 @@
 "use client";
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { createContext, useContext, useState } from "react";
 
 type DashboardVisibilityContextValue = {
   visibleDrivers: string[];
@@ -23,18 +17,13 @@ export function DashboardVisibilityProvider({
   friends: { id: string; name: string; color?: string }[];
   children: React.ReactNode;
 }) {
-  const [visibleDrivers, setVisibleDrivers] = useState<string[]>([]);
-  const initializedRef = useRef(false);
-
-  useEffect(() => {
-    if (friends.length > 0 && !initializedRef.current) {
-      setVisibleDrivers(friends.map((driver) => driver.id));
-      initializedRef.current = true;
-    }
-  }, [friends]);
+  const [hiddenDrivers, setHiddenDrivers] = useState<string[]>([]);
+  const visibleDrivers = friends
+    .map((driver) => driver.id)
+    .filter((id) => !hiddenDrivers.includes(id));
 
   const toggleDriverVisibility = (id: string) => {
-    setVisibleDrivers((prev) =>
+    setHiddenDrivers((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
   };

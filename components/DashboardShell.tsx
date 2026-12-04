@@ -29,6 +29,7 @@ type Stop = {
 type DashboardShellProps = {
   children: React.ReactNode;
   currentDriver: Driver;
+  daysDriving: number;
   driverStops: Stop[];
   leaderboard: Array<{ id: string; name: string; count: number }>;
   friends: Array<{ id: string; name: string; color?: string }>;
@@ -183,6 +184,7 @@ function SidebarContent({
 export default function DashboardShell({
   children,
   currentDriver,
+  daysDriving,
   driverStops,
   leaderboard,
   friends,
@@ -219,13 +221,7 @@ export default function DashboardShell({
         >
           <SidebarContent
             currentDriver={currentDriver}
-            daysDriving={Math.max(
-              1,
-              Math.ceil(
-                (Date.now() - new Date(currentDriver.startDate).getTime()) /
-                  (1000 * 60 * 60 * 24),
-              ),
-            )}
+            daysDriving={daysDriving}
             driverStops={driverStops}
             leaderboard={leaderboard}
             friends={friends}

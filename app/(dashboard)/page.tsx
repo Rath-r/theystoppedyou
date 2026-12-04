@@ -1,15 +1,9 @@
 import Link from "next/link";
-import { getDrivers, fetchStops } from "@/lib/data";
+import { calculateDaysDriving, getDrivers, fetchStops } from "@/lib/data";
 import { auth } from "@/auth";
 import DashboardMap from "@/components/DashboardMap";
 import DashboardTabs from "@/components/DashboardTabs";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
-
-type Driver = {
-  id: string;
-  name: string;
-  startDate: string;
-};
 
 type Stop = {
   id: string;
@@ -23,15 +17,6 @@ type Stop = {
   note?: string;
   driverDisplayName?: string;
   driverColor?: string;
-};
-
-const calculateDaysDriving = (startDate: string) => {
-  return Math.max(
-    1,
-    Math.ceil(
-      (Date.now() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24),
-    ),
-  );
 };
 
 export default async function Home() {
@@ -154,7 +139,7 @@ export default async function Home() {
   }));
 
   const daysDriving = calculateDaysDriving(
-    currentDriverRecord.start_date || new Date().toISOString(),
+    currentDriverRecord.start_date,
   );
   const driverStops = stops.filter(
     (s) => s.driverId === currentDriverRecord.slug,
