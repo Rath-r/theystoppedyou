@@ -147,17 +147,19 @@ export default async function Home() {
 
   return (
     <main className="min-h-full px-3 py-4 md:p-6">
-      {driverStops.length === 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className={`mb-4 flex min-h-11 flex-wrap items-center gap-3 pr-14 md:pr-0 ${
+        driverStops.length > 0 ? "md:hidden" : ""
+      }`}>
+        <Link
+          href="/pridat"
+          className="inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"
+        >
+          {driverStops.length === 0 ? "Pridať prvé zastavenie" : "Pridať zastavenie"}
+        </Link>
+        {driverStops.length === 0 && (
           <p className="text-sm text-slate-300">Zatiaľ nemáš vlastné zastavenia.</p>
-          <Link
-            href="/pridat"
-            className="inline-block rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"
-          >
-            Pridať prvé zastavenie
-          </Link>
-        </div>
-      )}
+        )}
+      </div>
       <div className="h-[65vh] rounded-3xl overflow-hidden shadow-xl shadow-slate-950/40 border border-slate-800">
         <DashboardMap stops={stops} activeDriver={currentDriverRecord.slug} />
       </div>

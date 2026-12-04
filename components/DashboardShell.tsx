@@ -55,17 +55,13 @@ function SidebarContent({
   return (
     <div className="h-full bg-slate-950 text-white flex flex-col justify-between">
       <div className="flex flex-col gap-8">
-        <Link
-          href="/"
-          onClick={() => closeSidebar?.()}
-          className="group block rounded-3xl p-3 transition hover:bg-slate-900/80 cursor-pointer"
-        >
+        <div className="rounded-3xl p-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-sm font-semibold tracking-wide text-slate-100">
               {currentDriver?.name?.charAt(0) || "?"}
             </div>
             <div>
-              <div className="text-sm font-semibold text-slate-100 transition group-hover:text-blue-400">
+              <div className="text-sm font-semibold text-slate-100">
                 {currentDriver?.name}
               </div>
               <div className="text-xs text-slate-500 uppercase tracking-wider">
@@ -91,7 +87,7 @@ function SidebarContent({
               </div>
             </div>
           </div>
-        </Link>
+        </div>
 
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
@@ -156,8 +152,7 @@ function SidebarContent({
       <div className="flex flex-col gap-4 mt-auto pt-6 border-t border-slate-900">
         <Link
           href="/pridat"
-          onClick={() => closeSidebar?.()}
-          className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white text-center transition duration-200 shadow-md shadow-blue-500/20 hover:bg-blue-500"
+          className="hidden w-full rounded-xl bg-blue-600 py-3 text-center text-sm font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-500 md:block"
         >
           Pridať zastavenie
         </Link>
@@ -199,8 +194,10 @@ export default function DashboardShell({
         <button
           type="button"
           onClick={() => setIsSidebarOpen((prev) => !prev)}
-          className="flex md:hidden absolute top-4 right-4 z-[9998] bg-slate-900/90 border border-slate-800 p-3 rounded-xl text-white shadow-xl cursor-pointer"
+          className="absolute right-4 top-4 z-[9998] flex size-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-white shadow-xl md:hidden"
           aria-label="Otvoriť postranné menu"
+          aria-expanded={isSidebarOpen}
+          aria-controls="dashboard-sidebar"
         >
           ☰
         </button>
@@ -212,13 +209,23 @@ export default function DashboardShell({
           />
         )}
 
-        <div
-          className={`fixed md:relative top-0 right-0 h-full w-[300px] sm:w-[360px] bg-[#0b0f19] border-l border-slate-900 flex flex-col justify-between p-6 shrink-0 transition-transform duration-300 ease-in-out shadow-2xl overflow-y-auto pb-8 ${
+        <aside
+          id="dashboard-sidebar"
+          aria-label="Postranné menu"
+          className={`fixed md:relative top-0 right-0 h-full w-[min(300px,100%)] sm:w-[360px] bg-[#0b0f19] border-l border-slate-900 flex flex-col justify-between p-6 shrink-0 transition-transform duration-300 ease-in-out shadow-2xl overflow-y-auto pb-8 ${
             isSidebarOpen
-              ? "translate-x-0"
-              : "translate-x-full md:translate-x-0"
+              ? "visible translate-x-0"
+              : "invisible translate-x-full md:visible md:translate-x-0"
           } z-[9999]`}
         >
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Zavrieť postranné menu"
+            className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-xl text-white md:hidden"
+          >
+            ×
+          </button>
           <SidebarContent
             currentDriver={currentDriver}
             daysDriving={daysDriving}
@@ -227,7 +234,7 @@ export default function DashboardShell({
             friends={friends}
             closeSidebar={() => setIsSidebarOpen(false)}
           />
-        </div>
+        </aside>
       </div>
     </DashboardVisibilityProvider>
   );
