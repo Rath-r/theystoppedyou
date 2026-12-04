@@ -10,6 +10,7 @@ export type Driver = {
 
 export type Stop = {
   id: number;
+  user_id: number | null;
   driver_id: number;
   occurred_at: string | null;
   lat: number;

@@ -13,6 +13,7 @@ type Driver = {
 
 type Stop = {
   id: string;
+  canDelete: boolean;
   driverId: string;
   occurredAt?: string;
   lat: number;
@@ -139,6 +140,7 @@ export default async function Home() {
 
   const stops: Stop[] = stopsRows.map((s) => ({
     id: String(s.id),
+    canDelete: s.user_id === userId,
     driverId: driverLookup.get(s.driver_id) || currentDriverRecord.slug,
     occurredAt: s.occurred_at || undefined,
     lat: s.lat,

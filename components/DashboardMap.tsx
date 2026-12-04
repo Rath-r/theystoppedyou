@@ -12,6 +12,7 @@ const StopsMap = dynamic(() => import("@/components/StopsMap"), {
 
 type Stop = {
   id: string;
+  canDelete: boolean;
   driverId: string;
   occurredAt?: string;
   lat: number;

@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import L from "leaflet";
 
 type Stop = {
   id: string;
+  canDelete?: boolean;
   driverId: string;
   occurredAt?: string;
   lat: number;
@@ -26,6 +28,46 @@ const DefaultIcon = L.icon({
   iconAnchor: [12, 41],
 });
 L.Marker.prototype.options.icon = DefaultIcon;
+
+function DeleteStopButton({ id }: { id: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function deleteStop() {
+    if (!window.confirm("Chceš natrvalo zmazať toto zastavenie?")) return;
+
+    setError(null);
+    startTransition(async () => {
+      try {
+        const response = await fetch(`/api/stops/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => null);
+          throw new Error(data?.error || "Zastavenie sa nepodarilo zmazať.");
+        }
+        router.refresh();
+      } catch (error) {
+        setError(error instanceof Error ? error.message : "Zastavenie sa nepodarilo zmazať.");
+      }
+    });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={deleteStop}
+        disabled={pending}
+        className="mt-2 rounded-md border border-red-300 px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+      >
+        {pending ? "Mažem…" : "Zmazať zastavenie"}
+      </button>
+      {error && <div role="alert" className="mt-2 text-red-700">{error}</div>}
+    </>
+  );
+}
 
 export default function StopsMap({
   stops,
@@ -86,6 +128,9 @@ export default function StopsMap({
               <Popup>
                 <div style={{ fontSize: 14 }}>
                   {driverName} - <strong>{s.label}</strong>
+                  {s.canDelete && (
+                    <div><DeleteStopButton id={s.id} /></div>
+                  )}
                 </div>
               </Popup>
             </CircleMarker>
