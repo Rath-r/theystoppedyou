@@ -6,11 +6,11 @@ Krátky plán a nápady k webke “kde nás zastavili”.
 
 - [ ] Overiť zmazanie vlastného testovacieho pinu v prehliadači.
 - [ ] Overiť v prehliadači úpravu vlastného pinu a jeho novú polohu po uložení.
-- [ ] Pozvánky pre kamošov a pravidlá prístupu do aplikácie.
 
 ## Odložené
 
 - [ ] História zastavení so zoradením a filtrom podľa mesiaca.
+- [ ] Návrh zastavenia pre kamoša. Návrh vidí iba odosielateľ a príjemca. Príjemca ho môže upraviť, potvrdiť alebo odmietnuť. Po potvrdení sa uloží medzi jeho zastavenia a použijú sa jeho pravidlá zdieľania.
 
 ## Nápady (fun)
 
@@ -28,6 +28,7 @@ Krátky plán a nápady k webke “kde nás zastavili”.
 ## Hotové ✅
 
 - [x] Mapa + piny
+- [x] Automatický výber jediného profilu vodiča a odkaz na pridanie prvého zastavenia.
 - [x] Dátum, čas a poznámka v detaile pinu na mape.
 - [x] Zmazanie vlastného zastavenia z mapy po potvrdení a overení vlastníctva.
 - [x] Úprava popisu, polohy, dátumu a poznámky vlastného zastavenia z mapy.

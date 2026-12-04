@@ -162,6 +162,14 @@ export default async function Home() {
 
   return (
     <main className="min-h-full px-3 py-4 md:p-6">
+      {driverStops.length === 0 && (
+        <Link
+          href="/pridat"
+          className="mb-4 inline-block rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"
+        >
+          Pridať prvé zastavenie
+        </Link>
+      )}
       <div className="h-[65vh] rounded-3xl overflow-hidden shadow-xl shadow-slate-950/40 border border-slate-800">
         <DashboardMap stops={stops} activeDriver={currentDriverRecord.slug} />
       </div>

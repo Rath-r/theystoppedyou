@@ -37,6 +37,7 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
     occurredAt: edit?.occurredAt ?? "",
     note: edit?.note ?? "",
   });
+  const driverSlug = drivers?.length === 1 ? drivers[0].slug : formData.driverSlug;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [isResolvingAddress, setIsResolvingAddress] = useState(false);
@@ -130,7 +131,7 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
       }
 
       const payload = {
-        driverSlug: formData.driverSlug,
+        driverSlug,
         lat: latVal,
         lng: lngVal,
         label: formData.label,
@@ -178,7 +179,7 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 rounded-[32px] border border-slate-800 bg-slate-950/95 p-6 shadow-xl shadow-slate-950/40">
-      {drivers && (
+      {drivers && drivers.length > 1 && (
         <div>
           <label htmlFor="driverSlug" className="block text-sm font-medium mb-2 text-slate-300">
             Šofér
@@ -191,7 +192,7 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
             required
             className="w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:ring-2 focus:ring-blue-600 outline-none transition"
           >
-            <option value="">{drivers.length > 0 ? "Vyberte šoféra" : "Najprv si vytvorte profil vodiča v nastaveniach"}</option>
+            <option value="">Vyber vodiča</option>
             {drivers.map((driver) => (
               <option key={driver.slug} value={driver.slug}>
                 {driver.displayName}
@@ -351,7 +352,7 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
 
       <button
         type="submit"
-        disabled={isSubmitting || !formData.lat || !formData.lng}
+        disabled={isSubmitting || !formData.lat || !formData.lng || (!edit && !driverSlug)}
         className="w-full rounded-xl bg-blue-600 px-6 py-3 text-base font-bold text-white shadow-lg shadow-blue-500/20 transition duration-200 hover:bg-blue-500 disabled:opacity-50"
       >
         {isSubmitting ? "Ukladám…" : edit ? "Uložiť zmeny" : "Pridať stopku"}
