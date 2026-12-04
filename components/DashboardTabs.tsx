@@ -1,23 +1,13 @@
 "use client";
 
+import type { DashboardStop } from "@/app/(dashboard)/dashboard-data";
+
 import { useState } from "react";
 import Achievements from "@/components/Achievements";
 import QuotesFeed from "@/components/QuotesFeed";
 
-type Stop = {
-  id: string;
-  driverId: string;
-  occurredAt?: string;
-  lat: number;
-  lng: number;
-  label: string;
-  note?: string;
-  driverDisplayName?: string;
-  driverColor?: string;
-};
-
 interface DashboardTabsProps {
-  stops: Stop[];
+  stops: DashboardStop[];
   daysDriving: number;
 }
 

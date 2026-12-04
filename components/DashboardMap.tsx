@@ -1,5 +1,7 @@
 "use client";
 
+import type { DashboardStop } from "@/app/(dashboard)/dashboard-data";
+
 import dynamic from "next/dynamic";
 import { useDashboardVisibility } from "@/components/DashboardContext";
 
@@ -10,22 +12,8 @@ const StopsMap = dynamic(() => import("@/components/StopsMap"), {
   ),
 });
 
-type Stop = {
-  id: string;
-  canDelete: boolean;
-  driverId: string;
-  occurredAt?: string;
-  occurredAtLabel?: string;
-  lat: number;
-  lng: number;
-  label: string;
-  note?: string;
-  driverDisplayName?: string;
-  driverColor?: string;
-};
-
 type DashboardMapProps = {
-  stops: Stop[];
+  stops: DashboardStop[];
   activeDriver: string;
 };
 

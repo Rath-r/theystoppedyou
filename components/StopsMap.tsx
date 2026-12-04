@@ -1,24 +1,12 @@
 "use client";
 
-import { useRef, useEffect, useState, useTransition } from "react";
+import type { DashboardStop } from "@/app/(dashboard)/dashboard-data";
+
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import L from "leaflet";
-
-type Stop = {
-  id: string;
-  canDelete?: boolean;
-  driverId: string;
-  occurredAt?: string;
-  occurredAtLabel?: string;
-  lat: number;
-  lng: number;
-  label: string;
-  note?: string;
-  driverDisplayName?: string;
-  driverColor?: string;
-};
 
 // Fix na chýbajúce ikonky v Next buildoch
 const DefaultIcon = L.icon({
@@ -71,36 +59,18 @@ function DeleteStopButton({ id }: { id: string }) {
   );
 }
 
-export default function StopsMap({
-  stops,
-  highlightedDriver,
-}: {
-  stops: Stop[];
-  highlightedDriver?: string | null;
-}) {
-  const mapRef = useRef<L.Map | null>(null);
-
-  // Vypočítaj centroid pinov
-  const initialCenter: [number, number] = stops.length
-    ? [
-        stops.reduce((sum, s) => sum + s.lat, 0) / stops.length,
-        stops.reduce((sum, s) => sum + s.lng, 0) / stops.length,
-      ]
-    : [48.1486, 17.1077]; // Bratislava default
-
-  useEffect(() => {
-    if (!mapRef.current || stops.length === 0) return;
-
-    const bounds = L.latLngBounds(stops.map((s) => [s.lat, s.lng]));
-    mapRef.current.fitBounds(bounds, { padding: [50, 50] });
-  }, [stops]);
+export default function StopsMap({ stops }: { stops: DashboardStop[] }) {
+  const initialView = stops.length
+    ? {
+        bounds: L.latLngBounds(stops.map(({ lat, lng }) => [lat, lng])),
+        boundsOptions: { padding: [50, 50] as L.PointTuple },
+      }
+    : { center: [48.1486, 17.1077] as L.LatLngTuple, zoom: 9 };
 
   return (
     <div style={{ height: 520, width: "100%" }}>
       <MapContainer
-        ref={mapRef}
-        center={initialCenter}
-        zoom={9}
+        {...initialView}
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer
@@ -111,10 +81,6 @@ export default function StopsMap({
           const markerColor = s.driverColor || "#3b82f6";
           const driverName = s.driverDisplayName || "Vodič";
           const note = s.note?.trim();
-          const isHighlighted =
-            !highlightedDriver || highlightedDriver === s.driverId;
-          const opacity = isHighlighted ? 0.8 : 0.18;
-          const stroke = isHighlighted ? 2 : 1;
           return (
             <CircleMarker
               key={s.id}
@@ -123,9 +89,9 @@ export default function StopsMap({
               pathOptions={{
                 color: "#ffffff",
                 fillColor: markerColor,
-                weight: stroke,
-                fillOpacity: opacity,
-                opacity: opacity,
+                weight: 2,
+                fillOpacity: 0.8,
+                opacity: 0.8,
               }}
             >
               <Popup maxWidth={280} maxHeight={300}>

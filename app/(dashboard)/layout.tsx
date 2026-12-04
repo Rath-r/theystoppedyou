@@ -1,21 +1,7 @@
 import React from "react";
-import { calculateDaysDriving, getDrivers, fetchStops } from "@/lib/data";
+import { getDashboardData } from "./dashboard-data";
 import { auth } from "@/auth";
 import DashboardShell from "@/components/DashboardShell";
-
-type Driver = { id: string; name: string; startDate: string };
-
-type Stop = {
-  id: string;
-  driverId: string;
-  occurredAt?: string;
-  lat: number;
-  lng: number;
-  label: string;
-  note?: string;
-  driverDisplayName?: string;
-  driverColor?: string;
-};
 
 export default async function DashboardLayout({
   children,
@@ -28,48 +14,16 @@ export default async function DashboardLayout({
     return <>{children}</>;
   }
 
-  const userId = Number(session.user?.id);
-  const [driversRows, stopsRows] = await Promise.all([
-    getDrivers(),
-    fetchStops(userId),
-  ]);
-
-  const currentDriverRecord = driversRows.find(
-    (d) => d.owner_user_id === userId,
-  );
-
-  if (!currentDriverRecord) {
+  const dashboard = await getDashboardData(Number(session.user?.id));
+  if (!dashboard) {
     return <>{children}</>;
   }
 
-  const driverLookup = new Map<number, string>();
-  driversRows.forEach((driver) => {
-    driverLookup.set(driver.id, driver.slug);
-  });
-
-  const drivers: Driver[] = [
-    {
-      id: currentDriverRecord.slug,
-      name: currentDriverRecord.display_name,
-      startDate: currentDriverRecord.start_date || "",
-    },
-  ];
-
-  const stops: Stop[] = stopsRows.map((s) => ({
-    id: String(s.id),
-    driverId: driverLookup.get(s.driver_id) || currentDriverRecord.slug,
-    occurredAt: s.occurred_at || undefined,
-    lat: s.lat,
-    lng: s.lng,
-    label: s.label,
-    note: s.note || undefined,
-    driverDisplayName: s.driverName || currentDriverRecord.display_name,
-    driverColor: s.driverColor || "#3b82f6",
-  }));
-
-  const driverStops = stops.filter(
-    (s) => s.driverId === currentDriverRecord.slug,
-  );
+  const { currentDriverRecord, drivers, stops, driverStops, daysDriving } = dashboard;
+  const currentDriver = {
+    id: currentDriverRecord.slug,
+    name: currentDriverRecord.display_name,
+  };
 
   const countsByDriver = new Map<string, number>();
   stops.forEach((s) => {
@@ -80,7 +34,7 @@ export default async function DashboardLayout({
     .map(([id, count]) => ({
       id,
       count,
-      name: driversRows.find((d) => d.slug === id)?.display_name || id,
+      name: drivers.find((d) => d.slug === id)?.display_name || id,
     }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 3);
@@ -104,9 +58,9 @@ export default async function DashboardLayout({
 
   return (
     <DashboardShell
-      currentDriver={drivers[0]}
-      daysDriving={calculateDaysDriving(currentDriverRecord.start_date)}
-      driverStops={driverStops}
+      currentDriver={currentDriver}
+      daysDriving={daysDriving}
+      stopCount={driverStops.length}
       leaderboard={leaderboard}
       friends={friends}
     >

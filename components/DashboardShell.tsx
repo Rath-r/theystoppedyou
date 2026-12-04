@@ -11,26 +11,13 @@ import SignOutButton from "@/components/SignOutButton";
 type Driver = {
   id: string;
   name: string;
-  startDate: string;
-};
-
-type Stop = {
-  id: string;
-  driverId: string;
-  occurredAt?: string;
-  lat: number;
-  lng: number;
-  label: string;
-  note?: string;
-  driverDisplayName?: string;
-  driverColor?: string;
 };
 
 type DashboardShellProps = {
   children: React.ReactNode;
   currentDriver: Driver;
   daysDriving: number;
-  driverStops: Stop[];
+  stopCount: number;
   leaderboard: Array<{ id: string; name: string; count: number }>;
   friends: Array<{ id: string; name: string; color?: string }>;
 };
@@ -38,14 +25,14 @@ type DashboardShellProps = {
 function SidebarContent({
   currentDriver,
   daysDriving,
-  driverStops,
+  stopCount,
   leaderboard,
   friends,
   closeSidebar,
 }: {
   currentDriver: Driver;
   daysDriving: number;
-  driverStops: Stop[];
+  stopCount: number;
   leaderboard: Array<{ id: string; name: string; count: number }>;
   friends: Array<{ id: string; name: string; color?: string }>;
   closeSidebar?: () => void;
@@ -83,7 +70,7 @@ function SidebarContent({
                 Zastavenia
               </div>
               <div className="mt-2 text-lg font-semibold text-slate-100">
-                {driverStops.length}×
+                {stopCount}×
               </div>
             </div>
           </div>
@@ -180,7 +167,7 @@ export default function DashboardShell({
   children,
   currentDriver,
   daysDriving,
-  driverStops,
+  stopCount,
   leaderboard,
   friends,
 }: DashboardShellProps) {
@@ -229,7 +216,7 @@ export default function DashboardShell({
           <SidebarContent
             currentDriver={currentDriver}
             daysDriving={daysDriving}
-            driverStops={driverStops}
+            stopCount={stopCount}
             leaderboard={leaderboard}
             friends={friends}
             closeSidebar={() => setIsSidebarOpen(false)}

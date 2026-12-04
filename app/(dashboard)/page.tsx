@@ -1,23 +1,9 @@
 import Link from "next/link";
-import { calculateDaysDriving, getDrivers, fetchStops } from "@/lib/data";
+import { getDashboardData } from "./dashboard-data";
 import { auth } from "@/auth";
 import DashboardMap from "@/components/DashboardMap";
 import DashboardTabs from "@/components/DashboardTabs";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
-
-type Stop = {
-  id: string;
-  canDelete: boolean;
-  driverId: string;
-  occurredAt?: string;
-  occurredAtLabel?: string;
-  lat: number;
-  lng: number;
-  label: string;
-  note?: string;
-  driverDisplayName?: string;
-  driverColor?: string;
-};
 
 export default async function Home() {
   const session = await auth();
@@ -92,17 +78,9 @@ export default async function Home() {
     );
   }
 
-  const userId = Number(session.user?.id);
-  const [driversRows, stopsRows] = await Promise.all([
-    getDrivers(),
-    fetchStops(userId),
-  ]);
+  const dashboard = await getDashboardData(Number(session.user?.id));
 
-  const currentDriverRecord = driversRows.find(
-    (d) => d.owner_user_id === userId,
-  );
-
-  if (!currentDriverRecord) {
+  if (!dashboard) {
     return (
       <main className="min-h-full p-6 text-center">
         <h1 className="mb-4 text-3xl font-bold">Nastav si profil vodiča</h1>
@@ -119,31 +97,7 @@ export default async function Home() {
     );
   }
 
-  const driverLookup = new Map<number, string>();
-  driversRows.forEach((driver) => {
-    driverLookup.set(driver.id, driver.slug);
-  });
-
-  const stops: Stop[] = stopsRows.map((s) => ({
-    id: String(s.id),
-    canDelete: s.user_id === userId,
-    driverId: driverLookup.get(s.driver_id) || currentDriverRecord.slug,
-    occurredAt: s.occurred_at || undefined,
-    occurredAtLabel: s.occurredAtLabel ?? undefined,
-    lat: s.lat,
-    lng: s.lng,
-    label: s.label,
-    note: s.note || undefined,
-    driverDisplayName: s.driverName || currentDriverRecord.display_name,
-    driverColor: s.driverColor || "#3b82f6",
-  }));
-
-  const daysDriving = calculateDaysDriving(
-    currentDriverRecord.start_date,
-  );
-  const driverStops = stops.filter(
-    (s) => s.driverId === currentDriverRecord.slug,
-  );
+  const { currentDriverRecord, stops, driverStops, daysDriving } = dashboard;
 
   return (
     <main className="min-h-full px-3 py-4 md:p-6">
