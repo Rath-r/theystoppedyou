@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { getAddressFromCoords } from "@/lib/geocoding";
@@ -8,6 +8,8 @@ import { getAddressFromCoords } from "@/lib/geocoding";
 const MapPicker = dynamic(() => import("./MapPicker"), {
   ssr: false,
 });
+
+const subscribeToHydration = () => () => {};
 
 type DriverOption = {
   slug: string;
@@ -29,6 +31,12 @@ type AddStopFormProps =
 
 export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
   const router = useRouter();
+  // Keep the form disabled until React can intercept the browser's native submit.
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
   const [formData, setFormData] = useState<FormData>({
     driverSlug: "",
     label: edit?.label ?? "",
@@ -165,8 +173,8 @@ export default function AddStopForm({ drivers, edit }: AddStopFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 rounded-[32px] border border-slate-800 bg-slate-950/95 p-4 shadow-xl shadow-slate-950/40 sm:p-6">
-      <fieldset disabled={isSubmitting} className="min-w-0 space-y-6">
+    <form method="post" onSubmit={handleSubmit} className="space-y-6 rounded-[32px] border border-slate-800 bg-slate-950/95 p-4 shadow-xl shadow-slate-950/40 sm:p-6">
+      <fieldset disabled={!isHydrated || isSubmitting} className="min-w-0 space-y-6">
         {drivers && drivers.length > 1 && (
           <div>
             <label htmlFor="driverSlug" className="block text-sm font-medium mb-2 text-slate-300">
